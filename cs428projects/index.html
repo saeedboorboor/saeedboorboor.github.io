@@ -218,7 +218,7 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2800);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, Math.max(2800, msg.length * 55));
   }
 
   function updateBanner() {
@@ -415,6 +415,7 @@
     sendOne(k).then(function (res) {
       if (res.ok) toast('Scores sent ✓');
       else if (res.error) toast('Not sent. ' + res.error);
+      else if (res.reason) toast('Saved on this phone, not sent yet. ' + res.reason);
       else toast('Saved on this phone. It will send when you are connected.');
       if (!$('v-list').hidden) renderList();
     });
@@ -424,8 +425,10 @@
   function sendOne(k) {
     var r = scores[k];
     if (!r || r.synced) return Promise.resolve({ ok: true });
-    if (!configured() || !navigator.onLine) return Promise.resolve({ ok: false });
+    if (!configured()) return Promise.resolve({ ok: false, reason: 'The scoring server URL is not set in the page.' });
+    if (!navigator.onLine) return Promise.resolve({ ok: false });
     var at = r.at;
+    var stage = 'network';
     return fetch(CONFIG.ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // simple request, no CORS preflight
@@ -434,7 +437,7 @@
         ratings: r.ratings, comments: r.comments, clientTime: r.at
       })
     })
-      .then(function (res) { return res.json(); })
+      .then(function (res) { stage = 'response ' + res.status; return res.json(); })
       .then(function (j) {
         var cur = scores[k];
         if (!cur || cur.at !== at) return { ok: false };   // a newer edit replaced it, it will be sent next
@@ -448,7 +451,13 @@
         saveScores();
         return { ok: false, error: cur.error };
       })
-      .catch(function () { return { ok: false }; });
+      .catch(function (err) {
+        var reason = stage === 'network'
+          ? 'Could not reach the scoring server. Its access may not be set to "Anyone".'
+          : 'The scoring server sent an unexpected reply (' + stage + '). Its access may not be set to "Anyone".';
+        if (window.console) console.warn('CS428 send failed:', stage, err);
+        return { ok: false, reason: reason };
+      });
   }
 
   function syncPending() {
