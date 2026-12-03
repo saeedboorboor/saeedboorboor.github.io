@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#001E62">
+<meta name="robots" content="noindex, nofollow">
+<title>CS 428 Exhibition Judging</title>
+<style>
+  :root{
+    --navy:#001E62; --red:#D50032;
+    --bg:#F3F4F7; --card:#FFFFFF; --ink:#16181D; --muted:#5E6470; --line:#E1E4EA;
+    --star:#F4B400; --star-off:#8E949C; --ok:#1E7E34; --warn:#9A5B00;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+  button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+
+  header.top{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:5}
+  header.top .wrap{max-width:560px;margin:0 auto}
+  header.top .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  header.top h1{margin:2px 0 0;font-size:19px;font-weight:650}
+
+  main{max-width:560px;margin:0 auto;padding:16px 14px calc(120px + env(safe-area-inset-bottom))}
+  .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.06);margin-bottom:12px}
+  h2.h2{margin:0 0 6px;font-size:21px}
+  .hint{color:var(--muted);font-size:14px}
+  label.f{display:block;font-weight:600;margin:16px 0 6px}
+  input.t,textarea.t{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none}
+  input.t:focus,textarea.t:focus{border-color:var(--navy)}
+  textarea.t{resize:vertical;min-height:84px}
+  .err{color:var(--red);font-size:14px;margin:10px 0 2px;min-height:1.2em}
+
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:15px 18px;font-size:17px;font-weight:650;background:var(--navy);color:#fff;cursor:pointer}
+  .btn:active{filter:brightness(1.15)}
+  .btn:disabled{background:#B9BFCC;cursor:not-allowed}
+  .link{background:none;border:0;padding:8px 2px;color:var(--navy);font-weight:600;cursor:pointer;font-size:15px}
+
+  .banner{background:#FFF4E0;color:#6B4200;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+
+  .who{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 10px}
+  .who-name{font-weight:650}
+  .prog-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+  .bar{height:8px;background:#E6E8EE;border-radius:99px;overflow:hidden;margin-top:10px}
+  .bar>div{height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s}
+
+  .plist{list-style:none;margin:0;padding:0}
+  .plist button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:0;border-radius:12px;padding:14px 16px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:17px;font-weight:600;min-height:60px;cursor:pointer}
+  .plist button:active{background:#EEF1F8}
+  .plist .pn{flex:1}
+  .badge{font-size:13px;font-weight:650;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .badge.done{background:#E3F2E7;color:var(--ok)}
+  .badge.pending{background:#FFF1DA;color:var(--warn)}
+  .badge.error{background:#FDE7EC;color:var(--red)}
+  .chev{color:var(--muted);font-size:24px;line-height:1;font-weight:400}
+
+  .pname{margin:2px 4px 4px;font-size:24px;line-height:1.2}
+  .sub{margin:0 4px 14px}
+  .crit h3{margin:0 0 8px;font-size:17px;font-weight:600}
+  .req{color:var(--red)}
+  .stars{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+  .star{background:none;border:0;padding:4px 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:10px;touch-action:manipulation}
+  .star .n{font-size:14px;color:var(--muted)}
+  .star svg{width:42px;height:42px;fill:none;stroke:var(--star-off);stroke-width:1.5;stroke-linejoin:round;transition:transform .12s, fill .12s}
+  .star.on svg{fill:var(--star);stroke:#D99A00}
+  .star:active svg{transform:scale(.86)}
+  .star:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:2px 6px 0}
+
+  .footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:6}
+  .footer .inner{max-width:560px;margin:0 auto}
+  .footer .status{font-size:13px;color:var(--muted);text-align:center;margin-bottom:8px}
+
+  .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#1F2329;color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;max-width:92vw;text-align:center;z-index:10}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">CS 428 · Project Exhibition</div>
+    <h1>Judge scoring</h1>
+  </div>
+</header>
+
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- Sign in -->
+  <section id="v-signin" hidden>
+    <div class="card">
+      <h2 class="h2">Welcome, judge</h2>
+      <p class="hint">Enter your name and email so your scores are recorded under your name. You can score projects in any order and change a score later.</p>
+      <form id="signin-form" novalidate>
+        <label class="f" for="in-name">Name</label>
+        <input class="t" id="in-name" autocomplete="name" autocapitalize="words">
+        <label class="f" for="in-email">Email</label>
+        <input class="t" id="in-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div id="code-wrap" hidden>
+          <label class="f" for="in-code">Event code</label>
+          <input class="t" id="in-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="err" id="signin-err" role="alert"></div>
+        <button class="btn" type="submit">Start judging</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Project list -->
+  <section id="v-list" hidden>
+    <div class="who">
+      <div>
+        <div class="who-name" id="who-name"></div>
+        <div class="hint" id="who-email"></div>
+      </div>
+      <button class="link" id="btn-switch" type="button">Switch judge</button>
+    </div>
+    <div class="card">
+      <div class="prog-row"><span id="prog-text"></span><span class="hint" id="sync-text"></span></div>
+      <div class="bar"><div id="prog-bar"></div></div>
+    </div>
+    <p class="hint" style="margin:4px 4px 10px">Tap a project to score it.</p>
+    <ul class="plist" id="plist"></ul>
+  </section>
+
+  <!-- Scoring -->
+  <section id="v-score" hidden>
+    <button class="link" id="btn-back" type="button">‹ All projects</button>
+    <h2 class="pname" id="pname"></h2>
+    <p class="hint sub">Rate each item from 1 (lowest) to 5 (highest).</p>
+    <div id="crit"></div>
+    <div class="card">
+      <label class="f" for="in-comments" style="margin-top:0">Comments <span class="hint">(optional)</span></label>
+      <textarea class="t" id="in-comments" rows="3"></textarea>
+    </div>
+  </section>
+</main>
+
+<div class="footer" id="footer" hidden>
+  <div class="inner">
+    <div class="status" id="f-status"></div>
+    <button class="btn" id="btn-submit" type="button" disabled>Submit scores</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================== CONFIG (edit these) ===================== */
+  var CONFIG = {
+    // Paste the Web app URL from Apps Script (Deploy > Manage deployments). It ends in /exec
+    ENDPOINT: 'https://script.google.com/a/macros/uic.edu/s/AKfycbwvmUcjfZPm7Pzlbw0Iz03TCyX9Q-ivrFTc1y8YAweWz5RPtkHPUCG726nbeN1GLCeM/exec',
+
+    // Set to true and set ACCESS_CODE in the Apps Script to require a code you announce at the event
+    REQUIRE_EVENT_CODE: false,
+
+    PROJECTS: [
+      'Wizard Duel VR',
+      'AD Blocking with Diminished Reality',
+      'PropLink',
+      'ShaadiVerse',
+      'AR Travel Assistant',
+      'Room Zero',
+      'UIC Time Machine',
+      'Stories We Speak',
+      'Immersive Hybrid Data Visualization Desk',
+      'Molecule Builder',
+      'AeroCurcuit',
+      'PreferenceSpace',
+      'UIC mystery'
+    ],
+
+    // Must match CRITERIA in the Apps Script (same order)
+    CRITERIA: [
+      'Project Concept',
+      'Student project presentation',
+      'VR 3DUI',
+      'Demo quality',
+      'Overall score'
+    ]
+  };
+  /* =============================================================== */
+
+  var K_JUDGE = 'cs428judge.v1.judge';
+  var K_SCORES = 'cs428judge.v1.scores';
+  var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg>';
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function $(id) { return document.getElementById(id); }
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var judge = store.get(K_JUDGE, null);
+  var scores = store.get(K_SCORES, {});   // "email|project" -> record
+  var current = null;                      // project being scored
+  var syncing = false;
+
+  function keyOf(email, project) { return email + '|' + project; }
+  function configured() { return /^https:\/\/script\.google(usercontent)?\.com\//.test(CONFIG.ENDPOINT); }
+  function saveScores() { store.set(K_SCORES, scores); }
+
+  function show(view) {
+    ['signin', 'list', 'score'].forEach(function (v) { $('v-' + v).hidden = v !== view; });
+    $('footer').hidden = view !== 'score';
+    window.scrollTo(0, 0);
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+
+  function updateBanner() {
+    var msg = '';
+    if (!configured()) msg = 'Setup needed. Paste your Apps Script web app URL into CONFIG.ENDPOINT. Until then, scores stay on this phone.';
+    else if (!navigator.onLine) msg = 'You are offline. Scores are saved on this phone and will be sent when you reconnect.';
+    $('banner').textContent = msg;
+    $('banner').hidden = !msg;
+  }
+
+  function pendingCount(email) {
+    return Object.keys(scores).filter(function (k) {
+      return !scores[k].synced && (!email || scores[k].email === email);
+    }).length;
+  }
+
+  /* ---------- Sign in ---------- */
+  function goSignin() {
+    $('code-wrap').hidden = !CONFIG.REQUIRE_EVENT_CODE;
+    if (judge) {
+      $('in-name').value = judge.name || '';
+      $('in-email').value = judge.email || '';
+      $('in-code').value = judge.code || '';
+    }
+    $('signin-err').textContent = '';
+    show('signin');
+  }
+
+  $('signin-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('in-name').value.trim();
+    var email = $('in-email').value.trim().toLowerCase();
+    var code = $('in-code').value.trim();
+    var err = '';
+    if (!name) err = 'Please enter your name.';
+    else if (!EMAIL_RE.test(email)) err = 'Please enter a valid email address.';
+    else if (CONFIG.REQUIRE_EVENT_CODE && !code) err = 'Please enter the event code.';
+    $('signin-err').textContent = err;
+    if (err) return;
+    if (document.activeElement) document.activeElement.blur();
+    judge = { name: name, email: email, code: code };
+    store.set(K_JUDGE, judge);
+    goList();
+    syncPending();
+  });
+
+  $('btn-switch').addEventListener('click', function () { goSignin(); });
+
+  /* ---------- Project list ---------- */
+  function renderList() {
+    if (!judge) return;
+    $('who-name').textContent = judge.name;
+    $('who-email').textContent = judge.email;
+    var ul = $('plist');
+    ul.textContent = '';
+    var done = 0;
+    CONFIG.PROJECTS.forEach(function (p) {
+      var s = scores[keyOf(judge.email, p)];
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      var n = document.createElement('span');
+      n.className = 'pn';
+      n.textContent = p;
+      var badge = document.createElement('span');
+      if (s) {
+        done++;
+        if (s.synced) { badge.className = 'badge done'; badge.textContent = '✓ Scored'; }
+        else if (s.error) { badge.className = 'badge error'; badge.textContent = 'Not sent'; }
+        else { badge.className = 'badge pending'; badge.textContent = 'Saved on phone'; }
+      } else {
+        badge.className = 'chev';
+        badge.textContent = '›';
+        badge.setAttribute('aria-hidden', 'true');
+      }
+      b.appendChild(n);
+      b.appendChild(badge);
+      b.addEventListener('click', function () { openProject(p); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    var total = CONFIG.PROJECTS.length;
+    $('prog-text').textContent = done + ' of ' + total + ' scored';
+    $('prog-bar').style.width = (100 * done / total) + '%';
+    var pend = pendingCount(judge.email);
+    $('sync-text').textContent = pend ? pend + ' not sent yet' : (done ? 'All sent' : '');
+    updateBanner();
+  }
+
+  function goList() {
+    current = null;
+    renderList();
+    show('list');
+  }
+
+  /* ---------- Scoring ---------- */
+  function paintStars(group, value) {
+    var stars = group.querySelectorAll('.star');
+    for (var i = 0; i < stars.length; i++) {
+      var v = +stars[i].getAttribute('data-v');
+      stars[i].classList.toggle('on', v <= value);
+      stars[i].setAttribute('aria-checked', String(v === value));
+    }
+  }
+
+  function updateFooter() {
+    var n = current.ratings.filter(function (x) { return x > 0; }).length;
+    var N = CONFIG.CRITERIA.length;
+    $('f-status').textContent = n < N ? n + ' of ' + N + ' items rated' : 'All items rated';
+    $('btn-submit').disabled = n < N;
+  }
+
+  function openProject(project) {
+    var prev = scores[keyOf(judge.email, project)];
+    current = {
+      project: project,
+      ratings: prev ? prev.ratings.slice() : CONFIG.CRITERIA.map(function () { return 0; })
+    };
+    $('pname').textContent = project;
+    $('in-comments').value = prev ? (prev.comments || '') : '';
+
+    var wrap = $('crit');
+    wrap.textContent = '';
+    CONFIG.CRITERIA.forEach(function (c, i) {
+      var card = document.createElement('div');
+      card.className = 'card crit';
+      var h = document.createElement('h3');
+      h.textContent = c + ' ';
+      var req = document.createElement('span');
+      req.className = 'req';
+      req.textContent = '*';
+      h.appendChild(req);
+
+      var g = document.createElement('div');
+      g.className = 'stars';
+      g.setAttribute('role', 'radiogroup');
+      g.setAttribute('aria-label', c);
+      for (var v = 1; v <= 5; v++) {
+        (function (v) {
+          var s = document.createElement('button');
+          s.type = 'button';
+          s.className = 'star';
+          s.setAttribute('role', 'radio');
+          s.setAttribute('aria-label', v + ' of 5');
+          s.setAttribute('data-v', v);
+          s.innerHTML = '<span class="n">' + v + '</span>' + STAR_SVG;
+          s.addEventListener('click', function () {
+            current.ratings[i] = v;
+            paintStars(g, v);
+            updateFooter();
+          });
+          g.appendChild(s);
+        })(v);
+      }
+      var scale = document.createElement('div');
+      scale.className = 'scale';
+      scale.innerHTML = '<span>Lowest</span><span>Highest</span>';
+
+      card.appendChild(h);
+      card.appendChild(g);
+      card.appendChild(scale);
+      wrap.appendChild(card);
+      paintStars(g, current.ratings[i]);
+    });
+
+    $('btn-submit').textContent = prev ? 'Update scores' : 'Submit scores';
+    updateFooter();
+    history.pushState({ v: 'score' }, '');
+    show('score');
+  }
+
+  $('btn-back').addEventListener('click', function () { history.back(); });
+
+  window.addEventListener('popstate', function () {
+    if (!$('v-score').hidden) goList();
+  });
+
+  $('btn-submit').addEventListener('click', function () {
+    if (!current || $('btn-submit').disabled) return;
+    var k = keyOf(judge.email, current.project);
+    scores[k] = {
+      email: judge.email,
+      name: judge.name,
+      code: judge.code || '',
+      project: current.project,
+      ratings: current.ratings.slice(),
+      comments: $('in-comments').value.trim(),
+      at: new Date().toISOString(),
+      synced: false
+    };
+    saveScores();
+    current = null;
+    history.back();   // popstate returns to the list
+    sendOne(k).then(function (res) {
+      if (res.ok) toast('Scores sent ✓');
+      else if (res.error) toast('Not sent. ' + res.error);
+      else toast('Saved on this phone. It will send when you are connected.');
+      if (!$('v-list').hidden) renderList();
+    });
+  });
+
+  /* ---------- Sending ---------- */
+  function sendOne(k) {
+    var r = scores[k];
+    if (!r || r.synced) return Promise.resolve({ ok: true });
+    if (!configured() || !navigator.onLine) return Promise.resolve({ ok: false });
+    var at = r.at;
+    return fetch(CONFIG.ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // simple request, no CORS preflight
+      body: JSON.stringify({
+        email: r.email, name: r.name, code: r.code, project: r.project,
+        ratings: r.ratings, comments: r.comments, clientTime: r.at
+      })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (j) {
+        var cur = scores[k];
+        if (!cur || cur.at !== at) return { ok: false };   // a newer edit replaced it, it will be sent next
+        if (j && j.ok) {
+          cur.synced = true;
+          delete cur.error;
+          saveScores();
+          return { ok: true };
+        }
+        cur.error = (j && j.error) || 'The server rejected it.';
+        saveScores();
+        return { ok: false, error: cur.error };
+      })
+      .catch(function () { return { ok: false }; });
+  }
+
+  function syncPending() {
+    if (syncing || !configured() || !navigator.onLine) return Promise.resolve();
+    var keys = Object.keys(scores).filter(function (k) { return !scores[k].synced; });
+    if (!keys.length) return Promise.resolve();
+    syncing = true;
+    return keys.reduce(function (p, k) { return p.then(function () { return sendOne(k); }); }, Promise.resolve())
+      .then(function () {
+        syncing = false;
+        if (!$('v-list').hidden) renderList();
+      });
+  }
+
+  window.addEventListener('online', function () { updateBanner(); syncPending(); });
+  window.addEventListener('offline', updateBanner);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncPending(); });
+  setInterval(syncPending, 30000);
+
+  /* ---------- Start ---------- */
+  updateBanner();
+  if (judge && judge.email) { goList(); syncPending(); }
+  else goSignin();
+})();
+</script>
+</body>
+</html>
